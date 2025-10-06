@@ -8,9 +8,9 @@ use App\Models\Product;
 
 class UserController extends Controller
 {
-    public function imdex()
+    public function index()
     {
-        $product = Product::all();
+        $products = Product::all();
 
         return view('pages.user.index', compact('products'));
     }

@@ -11,15 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('products', function (Blueprint $table) {
-            $table->id();
-            $table->string();
-            $table->bigInteger();
-            $table->string();
-            $table->text();
-            $table->string();
-            $table->timestamps();
-        });
+       Schema::create('products', function (Blueprint $table) {
+    $table->id();                       // id
+    $table->string('name');             // nama produk
+    $table->decimal('price', 10, 2);   // harga produk, gunakan decimal untuk harga (bukan bigInteger)
+    $table->string('category');         // kategori produk
+    $table->text('description')->nullable(); // deskripsi produk (boleh kosong)
+    $table->string('image')->nullable();      // nama file gambar (boleh kosong)
+    $table->timestamps();               // created_at & updated_at otomatis
+});
+
     }
 
     /**

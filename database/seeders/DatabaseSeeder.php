@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
 
         Admin::create([
             'name' => 'admin',
-            'username' => 'admin',
+            'username' => 'Admin',
             'email' => 'admin@gmail.com',
             'password' => bcrypt('123456789'),
         ]);

@@ -5,24 +5,60 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Validator;
 use RealRashid\SweetAlert\Facades\Alert;
+use Illuminate\Support\Facades\Validator;
 use App\Models\User;
 
 class AuthController extends Controller
 {
-    // ===================== REGISTER =====================
-    public function register()
+    public function login(Request $request)
     {
-        return view('register');
+        $validator = Validator::make($request->all(),[
+            'email' => 'required|email:dns',
+            'password' => 'required|min:8|max:15',
+        ]);
+        
+        if ($validator ->fails()) {
+            Alert::error('Error', 'Pastikan semuan email dan password terisi dengan benar!');
+            return redirect()->back();
+
+        }
+
+        if (Auth::guard('admin')->attempt(['email' => $request->email, 'password' => $request->password])) {
+            toast('Selamat datang admin!','success');
+            return redirect()->route('admin.dashboard');
+        } elseif (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
+            toast('Selamat datang!','success');
+            return redirect()->route('user.dashboard');
+        } else {
+            Alert::error('Login Gagal!', 'Email atau password tidak valid!');
+            return redirect()->back();
+        }
     }
+
+    public function admin_logout() {
+        Auth::guard('admin')->logout();
+        toast('Berhasil logout!', 'success');
+        return redirect('/');
+    }
+
+    public function user_logout() {
+        Auth::logout();
+        toast('Berhasil logout!', 'success');
+        return redirect('/');
+    }
+
+    public function register()
+{
+    return view('register');
+}
 
     public function post_register(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'name' => 'required',
-            'email' => 'required|email|dns',
-            'password' => 'required|min:8',
+            'name'     => 'required',
+            'email'    => 'required|email:dns',
+            'password' => 'required|min:8|max:8', // TETAP mengikuti min:8|max:8 sesuai foto
         ]);
 
         if ($validator->fails()) {
@@ -31,60 +67,19 @@ class AuthController extends Controller
         }
 
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
+            'name'     => $request->name,
+            'email'    => $request->email,
             'password' => bcrypt($request->password),
-            'point' => 10000,
+            'point'    => 10000,
         ]);
 
         if ($user) {
-            Alert::success('Berhasil!', 'Akun baru berhasil dibuat, silahkan melakukan login!');
+            Alert::success('Berhasil!', 'Akun baru berhasil dibuat, silakan melakukan login!');
             return redirect('/');
         } else {
-            Alert::error('Gagal!', 'Akun gagal dibuat, silahkan coba lagi!');
+            // Perbaikan typo pada baris ini
+            Alert::error('Gagal!', 'Akun gagal dibuat, silakan coba lagi!');
             return redirect()->back();
         }
-    }
-
-    // ===================== LOGIN =====================
-    public function login(Request $request)
-    {
-        $validator = Validator::make($request->all(), [
-            'email' => 'required|email:dns',
-            'password' => 'required|min:8|max:15',
-        ]);
-
-        if ($validator->fails()) {
-            Alert::error('Login Failed', 'Invalid input');
-            return redirect()->back()->withErrors($validator)->withInput();
-        }
-
-        $credentials = $request->only('email', 'password');
-
-        if (Auth::guard('admin')->attempt($credentials)) {
-            Alert::success('Success', 'Welcome Admin!');
-            return redirect()->route('admin.dashboard');
-        } elseif (Auth::attempt($credentials)) {
-            Alert::success('Success', 'Welcome User!');
-            return redirect()->route('user.dashboard');
-        } else {
-            Alert::error('Login Failed', 'Incorrect email or password');
-            return redirect()->back()->withInput();
-        }
-    }
-
-    // ===================== LOGOUT =====================
-    public function admin_logout()
-    {
-        Auth::guard('admin')->logout();
-        Alert::success('Logged Out', 'Admin has been logged out');
-        return redirect('/');
-    }
-
-    public function user_logout()
-    {
-        Auth::logout();
-        Alert::success('Logged Out', 'User has been logged out');
-        return redirect('/');
     }
 }
